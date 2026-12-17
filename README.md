@@ -1,73 +1,29 @@
-# Welcome to your Lovable project
+# Christopher Saia’s portfolio
 
-## Project info
-
-**URL**: https://chrissaia.pages.dev/portfolio
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/0eb6efbc-a1b2-449b-948b-6aacc73f640f) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+The portfolio is a single-page Vite site built with HTML, CSS and browser APIs. It uses a locally hosted Geist Variable font. Node 20.19 or later is suitable for this project.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
+npm run build
+npm run preview
 ```
 
-**Edit a file directly in GitHub**
+The previous portfolio is preserved in the local `backup/pre-rebuild` branch at `9fee5d735b14d658595f2ecc1455c5ac0fc69d7f`. The rebuild lives on `rebuild/portfolio-v2`. The original checkout and GitHub branch were left in place.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Editing the portfolio
 
-**Use GitHub Codespaces**
+Edit [`src/content.js`](src/content.js) to update the hero, profile links, featured projects, statistics, experience and research. Statistic values are strings so formatted values such as `7,043` or `18.3%` retain punctuation and suffixes during animation. A gallery screen can use its illustrated preview or point to an image via `image` and `alt`. An imported image from `src/assets` receives a build-time URL. Set a project's gallery layout to `fan` for three stacked phone frames, `carousel` for three switchable phone frames, `devices` for a switchable desktop and phone composition, or `desktop-tablet` for two separately zoomable screenshots.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+The portrait comes from the existing portfolio. The Rocket Money case study embeds the publisher-hosted mark and public promotional phone images from the [Rocket Money homepage](https://www.rocketmoney.com/), [subscription management page](https://www.rocketmoney.com/feature/manage-subscriptions), and [spending insights page](https://www.rocketmoney.com/feature/spending-insights). DirectRec’s desktop image is a cropped frame from the ScreenKite recording at 26.5 seconds. Its tablet image was captured from the local DirectRec build at a portrait viewport of 820 × 1100 CSS pixels. The ThreatVision case study uses the supplied bookstore alert screenshot and a shield mark hosted by [ThreatVision](https://www.threatvision.ai/). The playlist and churn previews use local CSS illustrations. Geist is distributed under the [SIL Open Font License](public/fonts/OFL.txt).
 
-## What technologies are used for this project?
+## Visual verification
 
-This project is built with:
+Start the preview in one terminal, then run the capture command in another.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```sh
+npx playwright install chromium
+npm run capture
+```
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/0eb6efbc-a1b2-449b-948b-6aacc73f640f) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Set `CHROME_PATH` to use an installed Chrome executable, `PORTFOLIO_URL` to change the preview address, or `PORTFOLIO_CAPTURE_LOCAL_ONLY=1` for rebuild screenshots only. The script writes viewport screenshots, full-page screenshots and geometry for desktop, tablet and mobile under `artifacts/visual/`. The artifacts stay local because the reference captures display third-party content. See [the reference audit](docs/reference-audit.md) for measured values, comparison findings and reproduction limits.
