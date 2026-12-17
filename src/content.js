@@ -7,13 +7,17 @@ export const profile = {
   name: 'Christopher Saia',
   email: 'christopherfsaia@gmail.com',
   headline: [
-    { text: 'building AI and data tools, including ' },
+    { text: 'Engineer and Creative talent. Currently building at ' },
     { text: 'Rocket Money', href: '#rocket-money' },
     { text: ' and ' },
     { text: 'DirectRec', href: '#directrec' },
     { text: '.' },
   ],
-  intro: 'I build AI and data systems across recommendations, forecasting and fintech.',
+  intro: [
+    { text: 'For Hire! If you need someone cool, ' },
+    { text: 'hmu', href: '#contact' },
+    { text: ". I'm happy to chat and connect." },
+  ],
   links: [
     ['LinkedIn', 'https://www.linkedin.com/in/christopher-saia'],
     ['GitHub', 'https://github.com/chrissaia'],
@@ -52,6 +56,27 @@ export const projects = [
     tools: ['XGBoost', 'Feature Engineering', 'Forecast Evaluation', 'Interval Calibration', 'AWS'],
   },
   {
+    id: 'threatvision',
+    title: 'ThreatVision',
+    period: 'Deep Learning Intern, Amizen Labs · May–Aug 2025',
+    link: ['threatvision.ai', 'https://www.threatvision.ai/'],
+    markImage: 'https://static.wixstatic.com/media/9bba33_02e6ee1900964c31bd30763219d427dc~mv2.png/v1/crop/x_177,y_76,w_942,h_1027/fill/w_64,h_69,al_c,q_85/threatvision.png',
+    stats: [
+      ['27', 'frames per second on Jetson Nano'],
+      ['5.4×', 'prototype inference speedup'],
+      ['8K', 'images in the dataset'],
+      ['0.988', 'mAP@50 in model evaluation'],
+    ],
+    description: 'At Amizen Labs, I built my own small weapon detection system using YOLOv5 and deployed inference to an NVIDIA Jetson Nano. I used TensorRT to raise throughput from 5 to 27 frames per second while retaining model accuracy. I also evaluated pruning and quantization to understand the tradeoffs among model size, inference latency, and accuracy. The screenshot shows a ThreatVision alert overlay on the real Parkland shooting footage.',
+    gallery: {
+      layout: 'still',
+      screens: [
+        { title: 'ThreatVision bookstore alert', image: threatVisionAlert, alt: 'ThreatVision handgun alert displayed over a bookstore entrance camera view' },
+      ],
+    },
+    tools: ['TensorRT', 'Jetson Nano', 'Deepstream SDK', 'PyTorch', 'Ultralytics', 'YOLOv5', 'OpenCV', 'Roboflow'],
+  },
+  {
     id: 'directrec',
     title: 'DirectRec',
     period: 'May 2026 — Present',
@@ -72,26 +97,6 @@ export const projects = [
       ],
     },
     tools: ['Python', 'TypeScript', 'FastAPI', 'OpenAI', 'LightGBM', 'Optuna', 'Clerk', 'Docker', 'Cloud Run'],
-  },
-  {
-    id: 'threatvision',
-    title: 'ThreatVision',
-    period: 'Deep Learning Intern, Amizen Labs · May–Aug 2025',
-    link: ['threatvision.ai', 'https://www.threatvision.ai/'],
-    markImage: 'https://static.wixstatic.com/media/9bba33_02e6ee1900964c31bd30763219d427dc~mv2.png/v1/crop/x_177,y_76,w_942,h_1027/fill/w_64,h_69,al_c,q_85/threatvision.png',
-    stats: [
-      ['27', 'frames per second on Jetson Nano'],
-      ['5.4×', 'prototype inference speedup'],
-      ['8K', 'images in the dataset'],
-      ['0.988', 'mAP@50 in model evaluation'],
-    ],
-    description: 'At Amizen Labs, I built my own small weapon detection system using YOLOv5 and deployed inference to an NVIDIA Jetson Nano. I used TensorRT to raise throughput from 5 to 27 frames per second while retaining model accuracy. I also evaluated pruning and quantization to understand the tradeoffs among model size, inference latency, and accuracy. The screenshot shows a ThreatVision alert overlay on the real Parkland shooting footage.',
-    gallery: {
-      layout: 'still',
-      screens: [
-        { title: 'ThreatVision bookstore alert', image: threatVisionAlert, alt: 'ThreatVision handgun alert displayed over a bookstore entrance camera view' },
-      ],
-    },
   },
   {
     id: 'playlist-manager',

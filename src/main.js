@@ -1,5 +1,6 @@
 import './style.css';
 import { earlier, experience, profile, projects, research } from './content.js';
+import { startFretboard } from './components/fretboard.js';
 import { galleryMarkup, mountGalleries } from './components/gallery.js';
 import { escapeHtml as esc, outbound } from './components/markup.js';
 import { mountMotion, statMarkup } from './components/motion.js';
@@ -8,6 +9,11 @@ import { startRecord } from './components/record.js';
 const root = document.querySelector('#portfolio');
 const email = `<a class="link" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>`;
 const socials = profile.links.map(([label, href]) => outbound(label, href, 'muted-link')).join('');
+
+function inlineMarkup(parts, linkClass = 'link') {
+  return parts.map(({ text, href }) => href
+    ? `<a class="${linkClass}" href="${esc(href)}">${esc(text)}</a>` : esc(text)).join('');
+}
 
 function projectMarkup(project) {
   const tools = project.tools?.map((tool) => `<li>${esc(tool)}</li>`).join('');
@@ -43,13 +49,16 @@ root.innerHTML = `
   <div class="hero-backdrop" aria-hidden="true"><canvas></canvas></div>
   <section class="hero">
     <div class="hero-grid"><div class="hero-copy">
-      <h1><strong>${esc(profile.name)}:</strong> ${profile.headline.map(({text,href}) => href
-        ? `<a class="link hero-link" href="${esc(href)}">${esc(text)}</a>` : esc(text)).join('')}</h1>
-      <p class="intro">${esc(profile.intro)} <a class="link" href="mailto:${esc(profile.email)}">Get in touch</a>.</p>
+      <h1><strong>${esc(profile.name)}:</strong> ${inlineMarkup(profile.headline, 'link hero-link')}</h1>
+      <p class="intro">${inlineMarkup(profile.intro)}</p>
       <nav class="hero-links" aria-label="Contact and profiles">${email}${socials}</nav>
     </div><div class="hero-space" aria-hidden="true"></div></div>
   </section>
-  <section aria-label="Featured projects">${projects.map(projectMarkup).join('')}</section>
+  <section aria-label="Featured projects">
+    ${projects.map((project) => projectMarkup(project) + (project.id === 'threatvision'
+      ? '<canvas class="fretboard" aria-hidden="true"></canvas>'
+      : '')).join('')}
+  </section>
   ${textSection(experience)}
   <section class="ruled earlier" data-reveal>
     <h2>Earlier</h2>
@@ -98,6 +107,7 @@ copyButton.addEventListener('click', async () => {
   copyReset = setTimeout(() => { copyButton.textContent = 'Copy'; }, 1800);
 });
 
-startRecord(root.querySelector('canvas'), root.querySelector('.hero'));
+startRecord(root.querySelector('.hero-backdrop canvas'), root.querySelector('.hero'));
+startFretboard(root.querySelector('.fretboard'));
 mountGalleries(root);
 mountMotion(root);
