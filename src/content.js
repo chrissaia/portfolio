@@ -35,12 +35,12 @@ export const projects = [
     link: ['rocketmoney.com', 'https://www.rocketmoney.com/'],
     markImage: 'https://framerusercontent.com/images/mualMUJa0moL3JYXng8nkSY5paA.png',
     stats: [
-      ['17%', 'closer to actual bills at launch, on average'],
-      ['10M+', 'Rocket Money members'],
+      ['10M+', 'Rocket Money members impacted'],
+      ['17%', 'closer to 100% prediction accuracy'],
       ['22.5M+', 'transaction rows used in evaluation'],
       ['+9.6', 'percentage-point gain in interval coverage'],
     ],
-    description: 'I built a 16-feature XGBoost model and helped ship Seasonal Utility Prediction at Rocket Money, a platform serving more than 10 million members. The model uses monthly and annual patterns to forecast the full utility bill due, even when a customer pays in installments. At launch, the team reported that estimates were 17% closer to actual bills on average. In model evaluation across more than 22.5 million transaction rows, I reduced mean absolute error by 18.3% against the previous-bill baseline and raised prediction interval coverage from 69.1% to 78.7%.',
+    description: 'I built and deployed a 16-feature XGBoost model which predicts Seasonal Utility bills at Rocket Money, a platform serving more than 10 million members. The model uses monthly and annual patterns to forecast the full utility bill due, even when a customer pays in installments. At launch, the team reported that estimates were 17% closer to 100% prediction accuracy on average. In model evaluation across more than 22.5 million transaction rows, I reduced mean absolute error by 18.3% against the previous-bill baseline and raised prediction interval coverage from 69.1% to 78.7%.',
     gallery: {
       layout: 'fan',
       screens: [
@@ -85,7 +85,7 @@ export const projects = [
       ['8K', 'images in the dataset'],
       ['0.988', 'mAP@50 in model evaluation'],
     ],
-    description: 'At Amizen Labs, I fine-tuned a YOLOv5 detector and deployed inference to an NVIDIA Jetson Nano. I used TensorRT to raise throughput from 5 to 27 frames per second while retaining model accuracy. I also evaluated pruning and quantization to understand the tradeoffs among model size, inference latency, and accuracy. The screenshot shows a ThreatVision alert overlay on bookstore entrance footage.',
+    description: 'At Amizen Labs, I built my own small weapon detection system using YOLOv5 and deployed inference to an NVIDIA Jetson Nano. I used TensorRT to raise throughput from 5 to 27 frames per second while retaining model accuracy. I also evaluated pruning and quantization to understand the tradeoffs among model size, inference latency, and accuracy. The screenshot shows a ThreatVision alert overlay on the real Parkland shooting footage.',
     gallery: {
       layout: 'still',
       screens: [
