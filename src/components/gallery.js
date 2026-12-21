@@ -19,6 +19,12 @@ export function galleryMarkup(project) {
   const { gallery, title, id } = project;
   if (!gallery) return '';
   const { layout, screens } = gallery;
+  if (layout === 'still' && gallery.enlarge === false) {
+    return `<div class="project-gallery gallery-still">
+      ${screens.map((screen) => `<div class="device">${screenMarkup(screen)}</div>`).join('')}
+    </div>`;
+  }
+
   const selectable = layout === 'carousel' || layout === 'devices';
   return `<div class="project-gallery gallery-${layout}" data-gallery>
     <div class="gallery-stage" aria-label="${escapeHtml(title)} project views">

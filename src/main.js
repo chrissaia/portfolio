@@ -1,5 +1,5 @@
 import './style.css';
-import { earlier, experience, profile, projects, research } from './content.js';
+import { experience, profile, projectDetails, projects, research } from './content.js';
 import { startFretboard } from './components/fretboard.js';
 import { galleryMarkup, mountGalleries } from './components/gallery.js';
 import { escapeHtml as esc, outbound } from './components/markup.js';
@@ -45,6 +45,21 @@ function textSection({ title, description, entries }, links = false) {
   </section>`;
 }
 
+function detailGroupMarkup({ title, entries }) {
+  return `<div class="detail-group">
+    <h3>${esc(title)}</h3>
+    ${entries.map(({ id, title, context, description, link }) => `
+      <details id="${esc(id)}">
+        <summary>${esc(title)}</summary>
+        <div class="detail-copy">
+          <p class="detail-context">${esc(context)}</p>
+          <p>${esc(description)}</p>
+          ${link ? outbound(...link, 'muted-link') : ''}
+        </div>
+      </details>`).join('')}
+  </div>`;
+}
+
 root.innerHTML = `
   <div class="hero-backdrop" aria-hidden="true"><canvas></canvas></div>
   <section class="hero">
@@ -60,9 +75,9 @@ root.innerHTML = `
       : '')).join('')}
   </section>
   ${textSection(experience)}
-  <section class="ruled earlier" data-reveal>
-    <h2>Earlier</h2>
-    <ul class="line-list">${earlier.map(([title, href, detail]) => `<li><span>${outbound(title, href, 'muted-link')}</span><span>${esc(detail)}</span></li>`).join('')}</ul>
+  <section class="ruled" aria-labelledby="details-title" data-reveal>
+    <h2 id="details-title">More projects &amp; experience</h2>
+    <div class="detail-groups">${projectDetails.map(detailGroupMarkup).join('')}</div>
   </section>
   <section class="ruled portrait" aria-labelledby="about-title" data-reveal>
     <div class="about-copy">

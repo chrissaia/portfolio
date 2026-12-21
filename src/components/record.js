@@ -1,168 +1,176 @@
+const turn = 2 * Math.PI;
+const groovesPerBand = [9, 18, 12, 23, 15, 21, 11, 25, 16];
+const grooveOpacity = [1, 0.78, 0.5];
+
+function createLightTexture() {
+  const texture = document.createElement('canvas');
+  texture.width = texture.height = 256;
+  const context = texture.getContext('2d');
+  const center = texture.width / 2;
+  const gradient = context.createConicGradient(-Math.PI / 2, center, center);
+  const ambient = 0.04;
+
+  gradient.addColorStop(0, `rgba(255, 255, 255, ${ambient})`);
+  // A stronger pair and a weaker perpendicular pair share the same silver light.
+  for (const [index, peak] of [0.31, 0.095, 0.26, 0.075].entries()) {
+    const axis = 0.125 + index * 0.25;
+    for (const [offset, alpha] of [
+      [-0.087, ambient], [-0.033, peak * 0.62], [0, peak],
+      [0.033, peak * 0.62], [0.087, ambient],
+    ]) {
+      gradient.addColorStop(axis + offset, `rgba(255, 255, 255, ${alpha})`);
+    }
+  }
+  gradient.addColorStop(1, `rgba(255, 255, 255, ${ambient})`);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, texture.width, texture.height);
+  return texture;
+}
+
+function drawGrooveMask(mask, { width, height, x, y, inner, radius }) {
+  const context = mask.getContext('2d');
+  context.setTransform(mask.width / width, 0, 0, mask.height / height, 0, 0);
+  context.strokeStyle = '#fff';
+  context.lineWidth = 1;
+  const paths = grooveOpacity.map(() => new Path2D());
+  let band = 0;
+  let inBand = 0;
+
+  for (let r = inner, groove = 0; r < radius; r += 6, groove++) {
+    const depth = (r - inner) / (radius - inner);
+    const path = paths[depth < 0.31 ? 0 : depth < 0.63 ? 1 : 2];
+    const segments = Math.max(48, Math.min(400, Math.ceil(turn * r / 15)));
+    const lobes = 3 + (groove * 7) % 5;
+    const phase = groove * 2.39996;
+    let drawing = false;
+
+    for (let point = 0; point <= segments; point++) {
+      const angle = point / segments * turn;
+      const edge = r + 0.78 * Math.sin(angle * lobes + phase);
+      const px = x + Math.cos(angle) * edge;
+      const py = y + Math.sin(angle) * edge;
+      if (px < -16 || px > width + 16 || py < -16 || py > height + 16) {
+        drawing = false;
+      } else if (drawing) {
+        path.lineTo(px, py);
+      } else {
+        path.moveTo(px, py);
+        drawing = true;
+      }
+    }
+
+    if (++inBand === groovesPerBand[band % groovesPerBand.length]) {
+      r += 13;
+      band++;
+      inBand = 0;
+    }
+  }
+
+  paths.forEach((path, index) => {
+    context.globalAlpha = grooveOpacity[index];
+    context.stroke(path);
+  });
+}
+
 export function startRecord(canvas, hero) {
   const context = canvas.getContext('2d');
   if (!context) return;
 
-  const texture = document.createElement('canvas');
-  const grooves = texture.getContext('2d');
+  const mask = document.createElement('canvas');
+  const light = createLightTexture();
+  const space = hero.querySelector('.hero-space');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const reflectionSpread = 0.67;
-  const reflectionBrightness = 1.15;
-  const idleOpacity = 1;
-  const spinSpeed = 0.0003;
-  const pointerHoldMs = 950;
-  let width, height, centerX, centerY, density, radius, frame, visible = true;
-  let reflectionPaths, reflectionGradient;
-  let pointerAngle = 0;
-  let targetAngle = 0;
-  let reflectionAngle = -0.5;
-  let targetReflectionAngle = 0;
-  let reflectionOpacity = idleOpacity;
-  let targetReflectionOpacity = 0;
-  let lastPointerMove = -Infinity;
-  let lastFrame = 0;
+  let layout;
+  let frame;
+  let lastFrame;
+  let rotation = 0;
+  let aiming = 0;
+  let targetAim = 0;
+  let visible = true;
 
-  function draw(time) {
-    const angle = motion.matches ? 0 : time * 0.000075 + window.scrollY * 0.0002 + pointerAngle;
+  function draw() {
+    const { width, height, x, y, radius } = layout;
     context.clearRect(0, 0, width, height);
     context.save();
-    context.translate(centerX, centerY);
-    context.rotate(angle);
-    context.drawImage(texture, -radius, -radius, radius * 2, radius * 2);
+    context.translate(x, y);
+    context.rotate(rotation + aiming);
+    context.drawImage(light, -radius, -radius, radius * 2, radius * 2);
     context.restore();
-
-    if (reflectionOpacity < 0.01) return;
-    context.save();
-    context.translate(centerX, centerY);
-    context.rotate(reflectionAngle);
-    context.globalCompositeOperation = 'lighter';
-    context.strokeStyle = reflectionGradient;
-    context.lineWidth = 1.2;
-    for (const [index, path] of reflectionPaths.entries()) {
-      context.globalAlpha = reflectionOpacity * (index + 1) / reflectionPaths.length;
-      context.stroke(path);
-    }
-    context.restore();
+    // Tint only the groove strokes, leaving the center and gaps black.
+    context.globalCompositeOperation = 'destination-in';
+    context.drawImage(mask, 0, 0, width, height);
+    context.globalCompositeOperation = 'source-over';
   }
 
   function tick(time) {
-    if (motion.matches) {
-      updatePlayback();
-      return;
-    }
-    const elapsed = Math.max(0, time - lastFrame);
-    const easing = 1 - Math.exp(-elapsed / 115);
-    const pointerActive = time - lastPointerMove < pointerHoldMs;
-    pointerAngle += ((pointerActive ? targetAngle : 0) - pointerAngle) * easing;
-    if (pointerActive) {
-      // Opposite angles describe the same line, so ease to the nearest alignment.
-      const turn = 2 * (targetReflectionAngle - reflectionAngle);
-      reflectionAngle += Math.atan2(Math.sin(turn), Math.cos(turn)) * 0.5 * easing;
-    } else {
-      reflectionAngle = (reflectionAngle + elapsed * spinSpeed) % Math.PI;
-    }
-    const opacity = pointerActive ? targetReflectionOpacity : idleOpacity;
-    reflectionOpacity += (opacity - reflectionOpacity) * easing;
+    frame = undefined;
+    if (motion.matches || !visible || document.hidden) return;
+    const seconds = Math.min(0.05, Math.max(0, time - lastFrame) / 1000);
     lastFrame = time;
-    draw(time);
+    rotation = (rotation + 0.075 * seconds) % turn;
+    aiming += (targetAim - aiming) * (1 - Math.exp(-seconds * 3.2));
+    draw();
     frame = requestAnimationFrame(tick);
   }
 
   function updatePlayback() {
     cancelAnimationFrame(frame);
-    lastFrame = performance.now();
+    frame = undefined;
+    if (!layout) return;
     if (motion.matches) {
-      resetPointer();
-      pointerAngle = 0;
-      reflectionOpacity = 0;
+      aiming = targetAim = 0;
+      draw();
+    } else if (visible && !document.hidden) {
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(tick);
     }
-    draw(lastFrame);
-    if (!motion.matches && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
 
   function resize() {
-    width = canvas.clientWidth;
-    height = hero.offsetHeight + (width >= 640 && width < 1024 ? 150 : 60);
-    canvas.style.height = height + 'px';
-    density = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    context.setTransform(density, 0, 0, density, 0, 0);
+    const bounds = canvas.getBoundingClientRect();
+    const width = bounds.width;
+    if (!width) return;
+    const height = Math.max(560, hero.offsetHeight + (width >= 640 && width < 1024 ? 120 : 60));
+    const anchor = space?.getBoundingClientRect();
+    const x = anchor?.width ? anchor.left + anchor.width / 2 - bounds.left : width * 0.74;
+    const y = anchor?.width ? anchor.top + anchor.height / 2 - bounds.top : height * 0.42;
+    const inner = anchor?.width ? anchor.width * 0.42 : 110;
+    const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8_000_000 / (width * height)));
+    if (layout?.width === width && layout.height === height && layout.x === x && layout.y === y
+      && layout.inner === inner && layout.density === density) return;
 
-    centerX = width * (width >= 1024 ? 0.774 : 0.756);
-    centerY = width >= 1024 ? height * 0.507 : Math.min(height * 0.44, 247);
-    const inner = width >= 1024 ? width * 0.122 : Math.max(99, width * 0.137);
-    const pitch = width >= 1024 ? 5.8 : 4.4;
-    radius = Math.ceil(Math.hypot(Math.max(centerX, width - centerX), Math.max(centerY, height - centerY)));
-    texture.width = texture.height = Math.round(radius * 2 * density);
-    grooves.setTransform(density, 0, 0, density, radius * density, radius * density);
-
-    // Cache the groove arcs by brightness so the light falls off toward the rim.
-    reflectionPaths = Array.from({ length: 12 }, () => new Path2D());
-    reflectionGradient = context.createConicGradient(-reflectionSpread, 0, 0);
-    const highlightStops = [
-      [-reflectionSpread, 0], [-0.5, 0.024], [-0.33, 0.075], [-0.16, 0.15], [0, 0.19],
-      [0.16, 0.15], [0.33, 0.075], [0.5, 0.024], [reflectionSpread, 0],
-    ];
-    for (const offset of [0, Math.PI]) {
-      for (const [angle, alpha] of highlightStops) {
-        const stop = (offset + angle + reflectionSpread) / (Math.PI * 2);
-        reflectionGradient.addColorStop(stop, `rgba(172, 137, 112, ${alpha * reflectionBrightness})`);
-      }
-    }
-    reflectionGradient.addColorStop(1, 'transparent');
-
-    const sheen = grooves.createConicGradient(0, 0, 0);
-    for (const [stop, alpha] of [[0, .07], [.16, .105], [.42, .065], [.65, .10], [1, .07]]) {
-      sheen.addColorStop(stop, `rgba(147, 135, 128, ${alpha})`);
-    }
-    grooves.strokeStyle = sheen;
-    for (let i = 0; inner + i * pitch < radius; i++) {
-      const bandGaps = Math.floor((i + 3) / 13);
-      const grooveRadius = inner + (i + bandGaps * 2) * pitch + 0.35 * Math.sin(i * 1.7);
-      if (grooveRadius > radius) break;
-      grooves.globalAlpha = 0.58 + 0.28 * Math.sin(i * 0.31) ** 2 + 0.10 * Math.sin(i * 1.71) ** 2;
-      grooves.lineWidth = 1.1;
-      grooves.beginPath();
-      grooves.arc(0, 0, grooveRadius, 0, Math.PI * 2);
-      grooves.stroke();
-      const falloff = 2 ** (-(grooveRadius - inner) / (inner * 1.55));
-      const level = Math.ceil(Math.min(1, falloff) * reflectionPaths.length) - 1;
-      const path = reflectionPaths[level];
-      for (const angle of [0, Math.PI]) {
-        const start = angle - reflectionSpread;
-        path.moveTo(grooveRadius * Math.cos(start), grooveRadius * Math.sin(start));
-        path.arc(0, 0, grooveRadius, start, angle + reflectionSpread);
-      }
-    }
+    const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 24;
+    layout = { width, height, x, y, inner, radius, density };
+    canvas.style.height = `${height}px`;
+    canvas.width = mask.width = Math.round(width * density);
+    canvas.height = mask.height = Math.round(height * density);
+    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    drawGrooveMask(mask, layout);
+    draw();
     updatePlayback();
   }
 
   function resetPointer() {
-    lastPointerMove = -Infinity;
+    targetAim = 0;
   }
 
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || motion.matches || !visible) return;
-
     const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    if (x < 0 || x > 1 || y < 0 || y > 1) {
+    if (event.clientY < rect.top || event.clientY > rect.bottom) {
       resetPointer();
       return;
     }
-
-    targetAngle = (x - 0.5) * 1.65 + (y - 0.5) * 0.42;
-    const dx = x * width - centerX;
-    const dy = y * height - centerY;
-    targetReflectionAngle = Math.atan2(dy, dx);
-    targetReflectionOpacity = Math.min(1, Math.hypot(dx, dy) / 80);
-    lastPointerMove = performance.now();
+    const x = event.clientX / window.innerWidth * 2 - 1;
+    const y = event.clientY / window.innerHeight * 2 - 1;
+    targetAim = x * 0.68 + y * 0.24;
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', resetPointer);
   window.addEventListener('blur', resetPointer);
 
-  new ResizeObserver(resize).observe(hero);
+  const observer = new ResizeObserver(resize);
+  observer.observe(hero);
+  observer.observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) resetPointer();
