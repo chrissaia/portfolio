@@ -6,7 +6,8 @@ export function startRecord(canvas, hero) {
   const grooves = texture.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const reflectionSpread = 0.67;
-  const reflectionBrightness = 1.15;
+  const grooveBrightness = 1.2;
+  const reflectionBrightness = 1.35;
   const idleOpacity = 1;
   const spinSpeed = 0.0003;
   const pointerHoldMs = 950;
@@ -80,21 +81,27 @@ export function startRecord(canvas, hero) {
   }
 
   function resize() {
-    width = canvas.clientWidth;
-    height = hero.offsetHeight + (width >= 640 && width < 1024 ? 150 : 60);
+    const nextWidth = canvas.getBoundingClientRect().width;
+    const nextHeight = hero.offsetHeight + (nextWidth >= 640 && nextWidth < 1024 ? 150 : 60);
+    const nextDensity = Math.min(window.devicePixelRatio || 1, 2);
+    if (!nextWidth || (width === nextWidth && height === nextHeight && density === nextDensity)) return;
+
+    width = nextWidth;
+    height = nextHeight;
+    density = nextDensity;
     canvas.style.height = height + 'px';
-    density = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
-    context.setTransform(density, 0, 0, density, 0, 0);
+    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 
     centerX = width * (width >= 1024 ? 0.774 : 0.756);
     centerY = width >= 1024 ? height * 0.507 : Math.min(height * 0.44, 247);
-    const inner = width >= 1024 ? width * 0.122 : Math.max(99, width * 0.137);
+    const inner = width >= 1024 ? Math.min(width * 0.122, height * 0.34) : Math.max(99, width * 0.137);
     const pitch = width >= 1024 ? 5.8 : 4.4;
     radius = Math.ceil(Math.hypot(Math.max(centerX, width - centerX), Math.max(centerY, height - centerY)));
-    texture.width = texture.height = Math.round(radius * 2 * density);
-    grooves.setTransform(density, 0, 0, density, radius * density, radius * density);
+    texture.width = texture.height = Math.min(4096, Math.round(radius * 2 * density));
+    const textureScale = texture.width / (radius * 2);
+    grooves.setTransform(textureScale, 0, 0, textureScale, texture.width / 2, texture.height / 2);
 
     // Cache the groove arcs by brightness so the light falls off toward the rim.
     reflectionPaths = Array.from({ length: 12 }, () => new Path2D());
@@ -113,7 +120,7 @@ export function startRecord(canvas, hero) {
 
     const sheen = grooves.createConicGradient(0, 0, 0);
     for (const [stop, alpha] of [[0, .07], [.16, .105], [.42, .065], [.65, .10], [1, .07]]) {
-      sheen.addColorStop(stop, `rgba(147, 135, 128, ${alpha})`);
+      sheen.addColorStop(stop, `rgba(147, 135, 128, ${alpha * grooveBrightness})`);
     }
     grooves.strokeStyle = sheen;
     for (let i = 0; inner + i * pitch < radius; i++) {
@@ -162,7 +169,10 @@ export function startRecord(canvas, hero) {
   document.documentElement.addEventListener('pointerleave', resetPointer);
   window.addEventListener('blur', resetPointer);
 
-  new ResizeObserver(resize).observe(hero);
+  // The hero is capped in width, but the canvas keeps widening with the viewport.
+  const observer = new ResizeObserver(resize);
+  observer.observe(hero);
+  observer.observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) resetPointer();
