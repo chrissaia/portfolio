@@ -2,6 +2,7 @@ import portrait from './assets/chris-profile.jpg';
 import directRecDesktop from './assets/directrec-desktop.webp';
 import directRecTablet from './assets/directrec-tablet.webp';
 import threatVisionAlert from './assets/threatvision-bookstore-alert.webp';
+import handwashValidation from './assets/handwash-validation.webp';
 
 export const profile = {
   name: 'Christopher Saia',
@@ -25,7 +26,7 @@ export const profile = {
   ],
   portrait,
   about: [
-    'I study computer science and data science at Loyola University Maryland, with a minor in mathematics. In spring 2026, I studied computational intelligence and linear algebra at Vrije Universiteit Amsterdam.',
+    'I study computer science and data science at Loyola University Maryland, with a minor in mathematics. In 2026, I studied at Vrije Universiteit Amsterdam.',
     'At Rocket Money, I built a forecasting pipeline for seasonal utility bills and tested how it performed against the existing repeat-last-bill baseline. My other work spans recommendation systems, model interpretation and applied analytics.',
   ],
   contact: ['Have a project in mind, or just want to connect?', 'Send me an email.'],
@@ -99,37 +100,21 @@ export const projects = [
     tools: ['Python', 'TypeScript', 'FastAPI', 'OpenAI', 'LightGBM', 'Optuna', 'Clerk', 'Docker', 'Cloud Run'],
   },
   {
-    id: 'playlist-manager',
-    title: 'Spotify Playlist Manager',
-    period: 'Personal project',
-    link: ['GitHub', 'https://github.com/chrissaia/spotify-API'],
-    mark: 'tracks',
-    stats: [['3', 'sorting options'], ['1', 'Spotify integration'], ['1', 'CSV export format'], ['1', 'genre breakdown']],
-    description: 'A Flask app that turns a Spotify playlist into an explorable dataset. It organizes tracks by artist, genre and popularity, plots the playlist’s genre distribution and exports the results as CSV. Cached lookups cut down on repeated API calls.',
-    gallery: {
-      layout: 'carousel',
-      screens: [
-        { title: 'Tracks', theme: 'playlist', subtitle: 'Playlist explorer', entries: ['Track', 'Artist', 'Genre', 'Popularity'] },
-        { title: 'Artists', theme: 'playlist', subtitle: 'Browse by artist', entries: ['Artist', 'Track count', 'Popularity'] },
-        { title: 'Genres', theme: 'playlist', subtitle: 'Genre distribution', entries: ['Indie', 'Electronic', 'Pop', 'Ambient'] },
-      ],
-    },
-  },
-  {
-    id: 'churn-model',
-    title: 'Churn Prediction',
-    period: 'Personal project',
-    link: ['churn-app.chrissaia.com', 'https://churn-app.chrissaia.com'],
+    id: 'handwash',
+    title: 'Handwash Compliance',
+    period: 'Loyola Hackathon · Apr 2025',
+    link: ['GitHub', 'https://github.com/olarundachinda/hackathonproject'],
     mark: 'model',
-    stats: [['7,043', 'customer records'], ['21', 'source columns'], ['2', 'outcome classes'], ['1', 'prediction API']],
-    description: 'An end-to-end churn workflow built on the Telco Customer Churn dataset. The pipeline keeps training and inference features aligned, validates incoming data and serves predictions through a FastAPI endpoint.',
+    stats: [['1st', 'health track'], ['6', 'steps tracked'], ['20s', 'minimum wash timer']],
+    description: 'My team built a webcam-based handwashing coach that won the health track at the Loyola hackathon. I worked on the computer vision prototype, which uses YOLO to recognize six handwashing steps and shows progress live in the browser. The prototype marks a wash complete once it sees all six steps and at least 20 seconds have elapsed.',
     gallery: {
-      layout: 'devices',
+      layout: 'still',
+      enlarge: false,
       screens: [
-        { title: 'Overview', theme: 'analysis', subtitle: 'Customer churn workflow', entries: ['Customer profile', 'Subscription', 'Services', 'Prediction'] },
-        { title: 'Prediction', theme: 'analysis', subtitle: 'Customer churn prediction', entries: ['Input validation', 'Feature preparation', 'Model inference', 'Response'] },
+        { title: 'Handwash detector validation', image: handwashValidation, alt: 'Normalized confusion matrix showing which handwashing steps the detector matched or confused on validation images' },
       ],
     },
+    tools: ['Python', 'YOLO', 'OpenCV', 'Flask'],
   },
 ];
 
@@ -154,7 +139,48 @@ export const research = {
   ],
 };
 
-export const earlier = [
-  ['Computational Intelligence', 'https://github.com/chrissaia/Computational_Intelligence', 'NumPy implementations of optimization, reinforcement learning and neuroevolution.'],
-  ['Stanford CS229 Lessons', 'https://github.com/chrissaia/Concept-Overview_StanfordCS229', 'Machine learning lessons with worked math and visualizations.'],
+export const projectDetails = [
+  {
+    title: 'Projects',
+    entries: [
+      {
+        id: 'churn-model',
+        title: 'Churn Prediction',
+        context: 'End-to-end machine learning',
+        description: 'I built an XGBoost pipeline on 7,043 telecom customer records to predict cancellations. Training and inference use the same feature transformations, and a FastAPI service validates incoming records and returns predictions with explanations. I tracked training runs with MLflow.',
+        link: ['View churn app', 'https://churn-app.chrissaia.com'],
+      },
+      {
+        id: 'stanford-cs229',
+        title: 'Stanford CS229 Lessons',
+        context: 'Independent study',
+        description: 'I turned Stanford’s CS229 lecture notes into Jupyter notebooks with worked derivations, NumPy implementations and plots. The lessons cover topics such as gradient descent, kernel methods and backpropagation, using small experiments to show how each method behaves.',
+        link: ['View notebooks', 'https://github.com/chrissaia/Stanford_CS229'],
+      },
+      {
+        id: 'computational-intelligence',
+        title: 'Computational Intelligence',
+        context: 'Vrije Universiteit Amsterdam',
+        description: 'Across five coursework notebooks, I implemented and compared methods in optimization, evolutionary algorithms, reinforcement learning, neural networks and neuroevolution. I used NumPy to inspect how changes in the algorithms affected results across experiments.',
+        link: ['View notebooks', 'https://github.com/chrissaia/Computational_Intelligence'],
+      },
+    ],
+  },
+  {
+    title: 'Consulting',
+    entries: [
+      {
+        id: 'wild-bay-distribution',
+        title: 'Wild Bay Distribution',
+        context: 'Data Consultant · Sep 2024–May 2025',
+        description: 'I built and launched a wholesale website where retailers could browse products and submit bulk order inquiries. I used Power BI to analyze engagement, revenue drivers and site traffic, then made marketing and SEO recommendations. Wholesale inquiries rose 40% after launch.',
+      },
+      {
+        id: 'york-business-improvement-district',
+        title: 'York Business Improvement District',
+        context: 'Data Consultant · Jan–May 2024',
+        description: 'I analyzed Baltimore city data on public safety, business growth and maintenance. I developed more than 20 measures for tracking revitalization and built Power BI dashboards that showed trends in crime, local spending, business longevity and investment.',
+      },
+    ],
+  },
 ];
