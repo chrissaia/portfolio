@@ -115,19 +115,9 @@ export const projects = [
       ],
     },
     tools: ['Python', 'YOLO', 'OpenCV', 'Flask'],
+    staticTools: true,
   },
 ];
-
-export const experience = {
-  title: 'Experience',
-  description: 'Data engineering, machine learning and analytics work across fintech, consulting and applied AI.',
-  entries: [
-    ['Rocket Money', 'Data Engineer Intern · May–Aug 2026'],
-    ['Amizen Labs', 'Deep Learning Intern · May–Aug 2025'],
-    ['Wild Bay Distribution', 'Data Consultant · Sep 2024–May 2025'],
-    ['York Business Improvement District', 'Data Consultant · Jan–May 2024'],
-  ],
-};
 
 export const research = {
   title: 'Research & writing',

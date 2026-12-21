@@ -1,5 +1,5 @@
 import './style.css';
-import { experience, profile, projectDetails, projects, research } from './content.js';
+import { profile, projectDetails, projects, research } from './content.js';
 import { startFretboard } from './components/fretboard.js';
 import { galleryMarkup, mountGalleries } from './components/gallery.js';
 import { escapeHtml as esc, outbound } from './components/markup.js';
@@ -30,18 +30,19 @@ function projectMarkup(project) {
       <p>${esc(project.description)}</p>
       ${galleryMarkup(project)}
     </div>
-    ${tools ? `<div class="tools" data-reveal>
+    ${tools ? `<div class="tools${project.staticTools ? ' tools-static' : ''}"${project.staticTools ? '' : ' data-reveal'}>
       <h3>Built with</h3>
-      <div class="marquee"><div class="marquee-strip"><ul>${tools}</ul><ul aria-hidden="true">${tools}</ul></div></div>
+      ${project.staticTools ? `<ul>${tools}</ul>` : `
+        <div class="marquee"><div class="marquee-strip"><ul>${tools}</ul><ul aria-hidden="true">${tools}</ul></div></div>`}
     </div>` : ''}
   </article>`;
 }
 
-function textSection({ title, description, entries }, links = false) {
+function textSection({ title, description, entries }) {
   return `<section class="ruled split" data-reveal>
     <div><h2>${esc(title)}</h2><p>${esc(description)}</p></div>
-    <ul class="line-list">${entries.map(([label, value, detail]) => `
-      <li><span>${links ? outbound(label, value, 'muted-link') : esc(label)}</span><span>${esc(links ? detail : value)}</span></li>`).join('')}</ul>
+    <ul class="line-list">${entries.map(([label, href, detail]) => `
+      <li><span>${outbound(label, href, 'muted-link')}</span><span>${esc(detail)}</span></li>`).join('')}</ul>
   </section>`;
 }
 
@@ -74,7 +75,6 @@ root.innerHTML = `
       ? '<canvas class="fretboard" aria-hidden="true"></canvas>'
       : '')).join('')}
   </section>
-  ${textSection(experience)}
   <section class="ruled" aria-labelledby="details-title" data-reveal>
     <h2 id="details-title">More projects &amp; experience</h2>
     <div class="detail-groups">${projectDetails.map(detailGroupMarkup).join('')}</div>
@@ -92,7 +92,7 @@ root.innerHTML = `
       <img src="${esc(profile.portrait)}" alt="${esc(profile.name)}" loading="lazy">
     </dialog>
   </section>
-  ${textSection(research, true)}
+  ${textSection(research)}
   <section class="ruled contact" id="contact" data-reveal>
     <h2>${esc(profile.contact[0])}</h2>
     <p>${esc(profile.contact[1])}</p>

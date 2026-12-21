@@ -88,9 +88,12 @@ img { display: block; max-width: 100%; }
 .project-body > p { color: #a1a1aa; font-size: 17px; line-height: 1.65; max-width: 54ch; }
 .tools { margin-top: 64px; }
 .tools h3 { font: inherit; font-size: 13px; color: var(--quiet); margin-bottom: 12px; }
+.tools-static { text-align: center; }
+.tools-static ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px clamp(16px, 4vw, 46px); }
+.tools-static ul, .marquee ul { color: #77777d; font-size: 19px; font-weight: 550; }
 .marquee { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); }
 .marquee-strip, .marquee ul { display: flex; width: max-content; }
-.marquee ul { flex: none; align-items: center; gap: 46px; padding-right: 46px; color: #77777d; font-size: 19px; font-weight: 550; }
+.marquee ul { flex: none; align-items: center; gap: 46px; padding-right: 46px; }
 .marquee-strip { animation: marquee 34s linear infinite; }
 .marquee:hover .marquee-strip { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
